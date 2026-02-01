@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For My Love ❤️</title>
+
+<style>
+    body {
+        margin: 0;
+        height: 100vh;
+        overflow: hidden;
+        font-family: 'Segoe UI', sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: linear-gradient(-45deg, #ff9a9e, #fad0c4, #ffdde1, #ee9ca7);
+        background-size: 400% 400%;
+        animation: gradientBG 10s ease infinite;
+    }
+
+    @keyframes gradientBG {
+        0% {background-position: 0% 50%;}
+        50% {background-position: 100% 50%;}
+        100% {background-position: 0% 50%;}
+    }
+
+    .box {
+        background: white;
+        padding: 50px;
+        border-radius: 20px;
+        text-align: center;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        position: relative;
+        z-index: 2;
+    }
+
+    h1 {
+        color: #ff4d6d;
+        margin-bottom: 40px;
+    }
+
+    button {
+        padding: 12px 30px;
+        border: none;
+        border-radius: 30px;
+        font-size: 18px;
+        cursor: pointer;
+        position: absolute;
+        transition: all 0.3s ease;
+    }
+
+    #yes {
+        background: #ff4d6d;
+        color: white;
+        left: 35%;
+        bottom: 30px;
+    }
+
+    #no {
+        background: #777;
+        color: white;
+        position: fixed;
+        left: 60%;
+        bottom: 30px;
+        margin: 0;
+        transform: translate(-50%, -50%);
+    }
+
+    .heart {
+        position: absolute;
+        color: rgba(255, 0, 100, 0.6);
+        animation: floatUp 6s linear infinite;
+        font-size: 20px;
+    }
+
+    @keyframes floatUp {
+        0% {
+            transform: translateY(100vh) scale(1);
+            opacity: 1;
+        }
+        100% {
+            transform: translateY(-10vh) scale(1.5);
+            opacity: 0;
+        }
+    }
+
+</style>
+</head>
+
+<body>
+
+<div class="box">
+    <h1>Will You Be My Valentine? ❤️</h1>
+    <button id="yes">Yes 💖</button>
+    <button id="no">No 😢</button>
+</div>
+
+<audio autoplay loop>
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+    const noBtn = document.getElementById("no");
+    const yesBtn = document.getElementById("yes");
+    const DODGE_THRESHOLD = 100;
+    const MARGIN = 24;
+
+    let yesSize = 18;
+
+    // Keep No button on screen: move when cursor is near, never leave viewport
+    document.addEventListener("mousemove", (e) => {
+        const rect = noBtn.getBoundingClientRect();
+        const btnCenterX = rect.left + rect.width / 2;
+        const btnCenterY = rect.top + rect.height / 2;
+        const dx = e.clientX - btnCenterX;
+        const dy = e.clientY - btnCenterY;
+        const distance = Math.hypot(dx, dy);
+
+        if (distance < DODGE_THRESHOLD) {
+            const moveDist = DODGE_THRESHOLD - distance + 20;
+            const angle = Math.atan2(dy, dx);
+            const moveX = Math.cos(angle) * moveDist;
+            const moveY = Math.sin(angle) * moveDist;
+
+            const newLeft = rect.left + moveX;
+            const newTop = rect.top + moveY;
+            const maxX = window.innerWidth - rect.width - MARGIN;
+            const maxY = window.innerHeight - rect.height - MARGIN;
+
+            noBtn.style.left = Math.max(MARGIN, Math.min(maxX, newLeft)) + "px";
+            noBtn.style.top = Math.max(MARGIN, Math.min(maxY, newTop)) + "px";
+            noBtn.style.bottom = "auto";
+            noBtn.style.right = "auto";
+
+            yesSize += 2;
+            yesBtn.style.fontSize = Math.min(yesSize, 36) + "px";
+            yesBtn.style.padding = (yesSize/2) + "px " + (yesSize) + "px";
+        }
+    });
+
+    yesBtn.addEventListener("click", () => {
+        document.body.innerHTML = `
+            <div style="display:flex;justify-content:center;align-items:center;height:100vh;background:#ff4d6d;color:white;text-align:center;flex-direction:column;">
+                <h1 style="font-size:50px;">She Said YES! ❤️</h1>
+                <p style="font-size:24px;">You just made me the happiest husband alive.</p>
+                <p style="font-size:20px;">Forever yours 💕</p>
+            </div>
+        `;
+    });
+
+    function createHeart() {
+        const heart = document.createElement("div");
+        heart.classList.add("heart");
+        heart.innerHTML = "❤️";
+        heart.style.left = Math.random() * window.innerWidth + "px";
+        heart.style.fontSize = Math.random() * 20 + 10 + "px";
+        heart.style.animationDuration = (Math.random() * 3 + 3) + "s";
+        document.body.appendChild(heart);
+
+        setTimeout(() => {
+            heart.remove();
+        }, 6000);
+    }
+
+    setInterval(createHeart, 300);
+</script>
+
+</body>
+</html>

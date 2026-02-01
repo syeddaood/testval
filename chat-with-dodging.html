@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat</title>
+<style>
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        height: 100vh;
+        font-family: system-ui, -apple-system, sans-serif;
+        display: flex;
+        flex-direction: column;
+        background: #f8fafc;
+    }
+    .header {
+        flex-shrink: 0;
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid #e2e8f0;
+        background: #fff;
+    }
+    .header h1 { margin: 0; font-size: 1.25rem; color: #1e293b; }
+    .messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+    .msg {
+        max-width: 80%;
+        padding: 0.75rem 1rem;
+        border-radius: 1rem;
+        font-size: 0.95rem;
+    }
+    .msg.user {
+        align-self: flex-end;
+        background: #3b82f6;
+        color: #fff;
+    }
+    .msg.bot {
+        align-self: flex-start;
+        background: #e2e8f0;
+        color: #334155;
+    }
+    .input-row {
+        flex-shrink: 0;
+        padding: 1rem;
+        border-top: 1px solid #e2e8f0;
+        background: #fff;
+        display: flex;
+        gap: 0.5rem;
+    }
+    .input-row input {
+        flex: 1;
+        padding: 0.75rem 1rem;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.5rem;
+        font-size: 1rem;
+    }
+    .input-row button {
+        padding: 0.75rem 1.25rem;
+        background: #3b82f6;
+        color: #fff;
+        border: none;
+        border-radius: 0.5rem;
+        font-size: 1rem;
+        cursor: pointer;
+    }
+    .input-row button:hover { background: #2563eb; }
+
+    /* Dodging No button – stays on screen, moves when cursor is near */
+    #dodging-no {
+        position: fixed;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        padding: 0.5rem 1.25rem;
+        background: #64748b;
+        color: #fff;
+        border: none;
+        border-radius: 0.5rem;
+        font-size: 0.95rem;
+        cursor: pointer;
+        z-index: 100;
+        transition: left 0.1s ease-out, top 0.1s ease-out;
+    }
+</style>
+</head>
+<body>
+
+<div class="header">
+    <h1>Chat</h1>
+</div>
+
+<div class="messages" id="messages"></div>
+
+<div class="input-row">
+    <input type="text" id="input" placeholder="Type a message..." autocomplete="off">
+    <button type="button" id="send">Send</button>
+</div>
+
+<button type="button" id="dodging-no">No</button>
+
+<script>
+    const messagesEl = document.getElementById("messages");
+    const inputEl = document.getElementById("input");
+    const sendBtn = document.getElementById("send");
+    const noBtn = document.getElementById("dodging-no");
+
+    const DODGE_THRESHOLD = 100;
+    const MARGIN = 24;
+
+    function addMessage(text, isUser) {
+        const div = document.createElement("div");
+        div.className = "msg " + (isUser ? "user" : "bot");
+        div.textContent = text;
+        messagesEl.appendChild(div);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    sendBtn.addEventListener("click", () => {
+        const text = inputEl.value.trim();
+        if (!text) return;
+        addMessage(text, true);
+        inputEl.value = "";
+        addMessage("You said: " + text, false);
+    });
+    inputEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") sendBtn.click();
+    });
+
+    // No button: move when cursor is near, stay on screen
+    document.addEventListener("mousemove", (e) => {
+        const rect = noBtn.getBoundingClientRect();
+        const btnCenterX = rect.left + rect.width / 2;
+        const btnCenterY = rect.top + rect.height / 2;
+        const dx = e.clientX - btnCenterX;
+        const dy = e.clientY - btnCenterY;
+        const distance = Math.hypot(dx, dy);
+
+        if (distance < DODGE_THRESHOLD) {
+            const moveDist = DODGE_THRESHOLD - distance + 20;
+            const angle = Math.atan2(dy, dx);
+            const moveX = Math.cos(angle) * moveDist;
+            const moveY = Math.sin(angle) * moveDist;
+
+            let newLeft = rect.left + moveX;
+            let newTop = rect.top + moveY;
+            const maxX = window.innerWidth - rect.width - MARGIN;
+            const maxY = window.innerHeight - rect.height - MARGIN;
+
+            newLeft = Math.max(MARGIN, Math.min(maxX, newLeft));
+            newTop = Math.max(MARGIN, Math.min(maxY, newTop));
+
+            noBtn.style.left = newLeft + "px";
+            noBtn.style.top = newTop + "px";
+            noBtn.style.transform = "none";
+        }
+    });
+</script>
+
+</body>
+</html>
